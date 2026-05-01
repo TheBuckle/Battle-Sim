@@ -8,6 +8,8 @@ namespace BattleSin.Unit
         [SerializeField] private float _moveSpeed = 5f;
         [SerializeField] private float _rotationspeed = 10f;
         [SerializeField] private float _stoppingDistance = 0.1f;
+        [SerializeField] private float _maxDrift = 1f;
+        [SerializeField] private float _cohesionStrength = 1f;
 
         private Unit _parentUnit;
         private Vector3 _formationOffsetPosition;
@@ -24,8 +26,15 @@ namespace BattleSin.Unit
             if(_parentUnit == null) return;
 
             Vector3 targetPos = _parentUnit.GetWorldPositionInUnit(_formationOffsetPosition);
+            Vector3 toTarget = targetPos - transform.position;
 
-            transform.position = Vector3.Lerp(transform.position, targetPos, _moveSpeed * Time.deltaTime);
+            if(toTarget.magnitude > _maxDrift)
+            {
+                targetPos = transform.position + toTarget.normalized * _maxDrift;
+            }
+
+            Vector3 move = toTarget * _cohesionStrength;
+            transform.position += move * Time.deltaTime;
             
             Vector3 direction = targetPos - transform.position;
 
